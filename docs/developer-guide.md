@@ -319,7 +319,45 @@ The [contract reference storage table](contract-reference.md#storage-layout-tabl
 lists every `DataKey` variant, its instance or persistent storage type, its
 writers and its TTL constant. Treat the keys as frozen ABI.
 
+## Authorization
+
+Every state-changing entry point calls `require_auth()` on a specific address,
+and read-only views never require auth. The
+[authorization table](contract-reference.md#authorization) lists the exact
+required signer for each of the 25 public functions and why each role gates
+the call.
+
 ## Event schema
 
 Indexers should read the [event schema table](contract-reference.md#event-schema-for-indexers).
 Topic names are frozen ABI; payload fields and order are documented there.
+
+## Documentation checks
+
+Two stdlib scripts guard the unified documentation site; both run in
+`.github/workflows/docs.yml` and are covered by
+`python3 -m unittest discover -s scripts -v`.
+
+- `scripts/check_docs_nav.py` — checks that every markdown page under `docs/`
+  (other than `SUMMARY.md`) appears in both `mkdocs.yml` `nav:` and
+  `docs/SUMMARY.md`, that every `docs-hub/` page appears in `mkdocs.yml`, and
+  that every nav entry points at an existing file. Sibling `actions/` and
+  `sdk-cli/` entries are verified when the sibling repositories are checked
+  out under `siblings/` (as in the docs workflow). Run:
+  `python3 scripts/check_docs_nav.py`.
+- `scripts/check_docs_links.py` — vendored, dependency-free link checker over
+  the built `site/` directory. It checks relative file links and internal
+  `#anchors` (same-page anchors included), resolves root-relative links against
+  the `site_url` base path, and with `--external` checks external `http(s)`
+  links with retries, exponential backoff, `Retry-After` handling and a HEAD to
+  GET fallback; a persistent `429` is reported as a warning, not a failure.
+  Failures name the source page and the broken target. Run:
+
+  ```bash
+  python3 scripts/check_docs_links.py --site site
+  python3 scripts/check_docs_links.py --site site --external
+  ```
+
+Known false positives are allowlisted in `.docs-link-allowlist` as
+`<source-html-relative-to-site> <target>  # reason`; keep entries specific and
+always include a reason.

@@ -159,10 +159,13 @@ line, so an admin sweep can never strand a claim the vault already owes. See
 | `get_sweep_timelock()` | — | Configured sweep timelock in seconds (72h default). |
 | `get_metadata()` | — | Compile-time contract identity: `name` (`"SplitStreamVault"`), `version` (semantic version, shared with `get_version()`), `author`. No storage, no TTL bump. |
 | `get_total_credited()` / `get_vesting_reserved()` | — | Outstanding liabilities: credited balances and unvested schedule remaining. |
+| `get_liabilities()` | — | Both liabilities and their saturating `total` in one read-only call. |
 | `get_available_funds()` | — | Tokens the vault holds above its liabilities — the maximum a sweep can move. |
 
 The [contract reference](https://splitstream-labs.github.io/splitstream-core/core/contract-reference/)
-documents every parameter, event, and error discriminant.
+documents every parameter, event, and error discriminant, including the
+[authorization table](https://splitstream-labs.github.io/splitstream-core/core/contract-reference/#authorization)
+with the required signer for every function.
 
 ## Deployed — Testnet
 

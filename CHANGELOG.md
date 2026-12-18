@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `configure_fixed_shares` now rejects duplicate recipients with
+  `DuplicateRecipient` (20) instead of splitting one address across entries.
+- `cycle_posted` now carries `posted_at` in its data payload; the topic tuple
+  (`cycle_posted`, `cycle_id`, `root`, `total_amount`) is unchanged.
+
 ### Security
 
 - **Repository malware scanner and workflow.** `scripts/malware_scan.py` scans
@@ -78,6 +85,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Liability ledger: `CreditedTotal` and `VestingReserved` in instance storage,
   maintained transactionally with every balance write, plus the read-only views
   `get_total_credited`, `get_vesting_reserved` and `get_available_funds`.
+- One-call liability view: `get_liabilities()` returns a `Liabilities` struct
+  with `credited_total`, `vesting_reserved` and their saturating `total`,
+  matching `get_total_credited()` and `get_vesting_reserved()` in a single
+  read-only call with no TTL bump.
 - Three solvency regression tests (`test::solvency`) and a vesting-recreation
   guard test; the suite is now 40 tests.
 
