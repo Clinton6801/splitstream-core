@@ -1146,7 +1146,7 @@ mod fixed_vesting_sweep {
         let events = t.env.events().all().filter_by_contract(&t.contract_id);
         // Only the successful sweep to oracle should be recorded.
         assert!(events
-            .iter()
+            .into_iter()
             .any(|(_, topic, _)| topic.to_string().contains(crate::types::EVENT_SWEEP_EXECUTED)));
     }
 }
