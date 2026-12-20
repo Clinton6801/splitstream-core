@@ -1125,8 +1125,7 @@ mod fixed_vesting_sweep {
         fund_vault(&t, 10_000);
         // Requesting a sweep to the vault's own address is explicitly rejected.
         assert_eq!(
-            t.client()
-                .try_request_sweep(&t.contract_id, &1_000),
+            t.client().try_request_sweep(&t.contract_id, &1_000),
             Err(Ok(SplitStreamError::InvalidAmount))
         );
         // No request is pending after the rejection.
@@ -1134,6 +1133,9 @@ mod fixed_vesting_sweep {
             t.client().try_execute_sweep(),
             Err(Ok(SplitStreamError::NoSweepPending))
         );
+        // No event was emitted for the rejected sweep to vault.
+        let events = t.env.events().all().filter_by_contract(&t.contract_id);
+        assert!(events.events().is_empty());
         // A subsequent normal request (to a different address) works fine.
         t.env.ledger().set_timestamp(1_000_000);
         t.client().request_sweep(&t.oracle, &2_500);
@@ -1142,15 +1144,9 @@ mod fixed_vesting_sweep {
             .set_timestamp(1_000_000 + SWEEP_TIMELOCK_SECS);
         t.client().execute_sweep();
         assert_eq!(t.token_balance(&t.oracle), 2_500);
-        // No event was emitted for the rejected sweep to vault.
-        let events = t.env.events().all().filter_by_contract(&t.contract_id);
-        // Only the successful sweep to oracle should be recorded.
-        assert!(events
-            .into_iter()
-            .any(|(_, topic, _)| topic.to_string().contains(crate::types::EVENT_SWEEP_EXECUTED)));
     }
 }
-mod solvency {
+mod sweep_status {
     use super::*;
 
     #[test]
